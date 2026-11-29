@@ -1,16 +1,35 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#faf9f6"><title>Kotoba · Japanese story practice</title><meta name="description" content="Practice Japanese with illustrated stories, spoken dialogue, and word-by-word readings."><link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="style.css?v=2"></head>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173e34">
+  <title>Kotoba · Language Atlas</title>
+  <meta name="description" content="Learn Japanese, French, and German through recorded stories. Choose your difficulty, play the quiz, and fill your language passport.">
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="stylesheet" href="style.css?v=atlas1">
+  <link rel="stylesheet" href="atlas.css?v=1">
+</head>
 <body>
-<header><div class="navwrap"><a class="brand" href="#practice" aria-label="Kotoba story practice"><img src="assets/mark.svg" alt="">Kotoba</a><nav aria-label="Main"><button id="practiceNav" class="navitem active"><i data-icon="story"></i>Story practice</button><button id="wordsNav" class="navitem"><i data-icon="book"></i>Wordbook</button></nav><div class="language"><span class="flag"></span>Japanese</div></div></header>
-<main id="practice">
-<div class="intro"><div><div class="eyebrow"><span class="edition"></span> EVERYDAY JAPANESE <span class="mid">/</span> <span id="storyNumber">STORY 01</span></div><h1><span id="storyTitle">At the café</span><span class="period">.</span></h1><p id="storyDescription">Step into a Tokyo café and order a drink in Japanese.</p></div>
-<div class="practice-controls"><label class="level"><i data-icon="book"></i><select id="stories" aria-label="Choose a story"></select><i data-icon="down"></i></label>
-<label class="level"><i data-icon="levels"></i><select id="level" aria-label="Practice level"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select><i data-icon="down"></i></label></div></div>
-<div id="lesson"></div>
+<header><div class="navwrap">
+  <a class="brand" href="?" aria-label="Kotoba home"><span class="brand-mark"><i data-icon="atlas"></i></span>Kotoba</a>
+  <nav aria-label="Main">
+    <a id="atlasNav" class="navitem" href="?"><i data-icon="globe"></i>Atlas</a>
+    <a id="passportNav" class="navitem" href="?view=passport"><i data-icon="passport"></i>My passport</a>
+  </nav>
+  <div class="xp-chip" title="Total experience points"><i data-icon="spark"></i><span id="totalXP">0 XP</span></div>
+</div></header>
+<main id="atlas"></main>
+<main id="practice" hidden>
+  <div class="trail"><a id="trackBack" href="?">Language atlas</a><button id="wordsNav"><i data-icon="book"></i> Wordbook</button></div>
+  <div class="intro"><div><div class="eyebrow"><span class="edition"></span><span id="lessonLanguage"></span><span class="mid">/</span><span id="storyNumber"></span></div>
+    <h1><span id="storyTitle"></span><span class="period">.</span></h1><p id="storyDescription"></p></div>
+    <div class="practice-controls"><label class="level"><i data-icon="book"></i><select id="stories" aria-label="Choose a story"></select><i data-icon="down"></i></label>
+    <label class="level"><i data-icon="levels"></i><select id="level" aria-label="Practice level"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select><i data-icon="down"></i></label></div>
+  </div><div id="lesson"></div>
 </main>
 <dialog id="detail"><div id="dialogContent"></div></dialog>
 <div id="announcer" class="sr" aria-live="polite"></div>
-<footer><span>Kotoba <b>·</b> Japanese story practice</span><button id="credits">Audio credits</button></footer>
-<script type="module" src="app.js?v=recorded"></script>
+<footer><span>Kotoba <b>·</b> Language Atlas</span><button id="credits">Credits</button></footer>
+<script type="module" src="app.js?v=atlas1"></script>
 </body></html>

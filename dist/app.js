@@ -1,58 +1,59 @@
-import {cafe, levels} from './story.js?v=2';
-import {sketchbook} from './stories/sketchbook/lesson.js?v=recorded';
+import {levels} from './story.js?v=2';
+import {catalog, destinations, languageOf, cover, read, save, award, refreshXP, renderHome, renderTrack, renderPassport, storyURL} from './passport.js';
 import {icon} from './icons.js';
 
 const $=s=>document.querySelector(s);
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
 const dialog=$('#detail');
 const lesson=$('#lesson');
-function read(key,fallback){try{return JSON.parse(localStorage.getItem('kotoba.'+key))??fallback}catch{return fallback}}
-function save(key,value){try{localStorage.setItem('kotoba.'+key,JSON.stringify(value))}catch{}}
 let level=levels.includes(read('level',''))?read('level','Beginner'):'Beginner';
 let index=0,phase='story',audio=null;
 let question=0,score=0,answer=null,submitted=false;
-const stories = [cafe, sketchbook];
 const storySelect = $('#stories');
-for (const item of stories) storySelect.add(new Option(item.title, item.id));
-let story, words, scenes, viewed;
+let story, words, scenes, viewed, reward;
+const lang = () => languageOf(story);
 const scene = () => scenes[index];
 const bank = () => story.quizzes[levels.indexOf(level)];
 const wordbookKey = () => story.id === 'cafe' ? 'words' : story.id + '.words';
 const twoDigits = n => String(n).padStart(2, '0');
 
-function selectStory(id) {
-  story = stories.find(item => item.id === id) || cafe;
+function selectStory(selected) {
+  story = selected;
+  const place = destinations[lang()];
+  storySelect.replaceChildren(...place.stories.map(item => new Option(item.title, item.id)));
+  $('#trackBack').href = '?lang='+lang();
+  $('#trackBack').textContent = place.name+' stories';
+  $('#lessonLanguage').textContent = place.name.toUpperCase();
+  $('#practice').hidden = false;
+  $('#atlas').hidden = true;
   scenes = story.scenes;
   words = {...story.previousWords, ...story.words};
   const saved = read(wordbookKey(), []);
   viewed = new Set((Array.isArray(saved) ? saved : []).filter(key => Object.hasOwn(words, key)));
   storySelect.value = story.id;
-  $('#storyNumber').textContent = 'STORY ' + twoDigits(stories.indexOf(story) + 1);
+  $('#storyNumber').textContent = 'STORY ' + twoDigits(place.stories.indexOf(story) + 1);
   $('#storyTitle').textContent = story.title;
   $('#storyDescription').textContent = story.description;
   document.title = story.title + ' · Kotoba';
   reset();
 }
 
-storySelect.onchange = () => {
-  const url = new URL(location.href);
-  url.searchParams.set('story', storySelect.value);
-  history.pushState(null, '', url);
-  selectStory(storySelect.value);
-  playBarista();
-};
-window.addEventListener('popstate', () => selectStory(new URLSearchParams(location.search).get('story')));
+storySelect.onchange = () => { location.search = 'story='+encodeURIComponent(storySelect.value) };
+window.addEventListener('pagehide', stopAudio);
 const isAdvanced=()=>level==='Advanced';
 $('#level').value=level;
 function speak(id,btn){
   stopAudio();
-  const extension=id==='coffee-order'?'mp3':'wav';
+  const extension=story.audioExtension || (id==='coffee-order'?'mp3':'wav');
   const clip=new Audio(story.audioDirectory+'/'+id+'.'+extension);
   audio=clip;
   clip.dataset.inDialog=String(Boolean(btn && dialog.contains(btn)));
   const end=()=>{btn?.classList.remove('playing');if(audio===clip)audio=null};
   clip.onended=end;clip.onpause=end;
-  clip.play().then(()=>{if(audio===clip)btn?.classList.add('playing')}).catch(()=>{end()});
+  clip.play().then(()=>{if(audio===clip)btn?.classList.add('playing')}).catch(error=>{
+    end();
+    if(error.name !== 'NotAllowedError' && error.name !== 'AbortError') $('#announcer').textContent='This recording could not play. Please try again.';
+  });
 }
 function stopAudio(){if(audio){const old=audio;audio=null;old.pause()}}
 function hideDialog(){if(dialog.open)dialog.close()}
@@ -71,14 +72,14 @@ function meaning(k){
   const recording = Object.hasOwn(story.words, k) ? k : Object.keys(story.words).find(key =>
     story.words[key][0] === jp && story.words[key][3] === kana);
   const listen = recording ? '<button class="secondary" data-sound="'+recording+'">'+icon('volume')+' Hear pronunciation</button>' : '';
-  modal('Word meaning','<div class="definition"><b lang="ja">'+jp+'</b><span>'+kana+' · '+roman+'</span><p>'+definition+'</p>'+listen+'</div>');
+  modal('Word meaning','<div class="definition"><b lang="'+lang()+'">'+jp+'</b><span>'+[kana,roman].filter(Boolean).join(' · ')+'</span><p>'+definition+'</p>'+listen+'</div>');
 }
 function wordbook(){
-  modal('Wordbook','<p class="sub">Words you’ve opened in this story.</p>'+(viewed.size?'<div class="wordlist">'+[...viewed].map(k=>'<button data-word="'+k+'"><b lang="ja">'+words[k][0]+'</b><span>'+words[k][1]+'</span></button>').join('')+'</div>':'<p>Tap any Japanese word in the conversation to add it here.</p>'));
+  modal('Wordbook','<p class="sub">Words you’ve opened in this story.</p>'+(viewed.size?'<div class="wordlist">'+[...viewed].map(k=>'<button data-word="'+k+'"><b lang="'+lang()+'">'+words[k][0]+'</b><span>'+words[k][1]+'</span></button>').join('')+'</div>':'<p>Tap a word or phrase in the conversation to save it here.</p>'));
 }
 function tokens(list){
   return list.map(key=>words[key]
-    ? '<button lang="ja" data-word="'+key+'" class="token">'+words[key][0]+'</button>'
+    ? '<button lang="'+lang()+'" data-word="'+key+'" class="token">'+words[key][0]+'</button>'
     : '<span>'+key+'</span>').join('');
 }
 function path(){
@@ -92,13 +93,20 @@ function path(){
   });
   return '<section class="path"><div class="pathhead"><h2>'+icon('route')+'Story path</h2><span>'+completed+' of '+count+' scenes complete</span></div><ol>'+steps.join('')+'</ol></section>';
 }
+function translation(text, className){
+  if(isAdvanced()) return '';
+  if(lang() !== 'ja' && level === 'Intermediate') {
+    return '<details class="translation-hint"><summary>Show translation</summary><p>'+text+'</p></details>';
+  }
+  return '<div class="'+className+'">'+text+'</div>';
+}
 function stage(){
   const s=scene();
-  return '<section class="stage" aria-label="Café scene"><img class="sceneart" src="'+s.image+'.webp" alt="'+(s.imageAlt || 'Yui at the café in Tokyo.')+'"><div class="scenetag">'+icon('film')+' Scene '+twoDigits(index+1)+' <span>/ '+twoDigits(scenes.length)+'</span></div><div class="location">'+icon('pin')+' Tokyo, Japan</div><div class="dialogue"><div class="speaker"><span class="speakerlabel">'+icon('wave')+' YUI <span>·</span> BARISTA</span><button class="replay" data-sound="'+s.barSound+'" aria-label="Hear the barista">'+icon('volume')+'</button></div><div class="barline" lang="ja">'+tokens(s.bar)+'</div>'+(level==='Beginner'?'<div class="barrom">'+s.bRom+'</div>':'')+(!isAdvanced()?'<div class="baren">'+s.bEn+'</div>':'')+'</div></section>';
+  return '<section class="stage" aria-label="Story scene"><img class="sceneart" src="'+(s.image || cover(story))+'.webp" alt="'+(s.imageAlt || (lang()==='ja'?'Yui at the café in Tokyo.':''))+'"><div class="scenetag">'+icon('film')+' Scene '+twoDigits(index+1)+' <span>/ '+twoDigits(scenes.length)+'</span></div><div class="location">'+icon('pin')+' '+(story.location || 'Tokyo, Japan')+'</div><div class="dialogue"><div class="speaker"><span class="speakerlabel">'+icon('wave')+' '+(s.speaker || story.speaker || 'Yui · Barista')+'</span><button class="replay" data-sound="'+s.barSound+'" aria-label="Replay speaker’s line">'+icon('volume')+'</button></div><div class="barline" lang="'+lang()+'">'+tokens(s.bar)+'</div>'+(level==='Beginner' && s.bRom?'<div class="barrom">'+s.bRom+'</div>':'')+translation(s.bEn,'baren')+'</div></section>';
 }
 function response(){
   const s=scene();
-  return '<section class="response"><div class="turnhead"><span class="turnchip">'+icon('book')+' YOUR TURN</span><span class="role">Customer</span></div><h2>Read your line</h2><p class="hint">'+icon('hand')+' Tap a word to explore its meaning.</p><div class="sentence"><div class="yourline">'+tokens(s.you)+'</div>'+(level==='Beginner'?'<p class="roman">'+s.rom+'</p>':'')+(!isAdvanced()?'<p class="translation">'+s.en+'</p>':'')+'</div>'+(level==='Beginner'?'<button class="listen" data-sound="'+s.youSound+'">'+icon('volume')+' Listen to line</button>':'')+'<div class="actions"><button class="primary" id="nextLine">'+(index===scenes.length-1?'Start quiz':'Next line')+'</button></div></section>';
+  return '<section class="response"><div class="turnhead"><span class="turnchip">'+icon('book')+' YOUR TURN</span><span class="role">'+(s.role || story.role || 'Customer')+'</span></div><h2>Read your line</h2><p class="hint">'+icon('hand')+' Tap a word or phrase to see its meaning.</p><div class="sentence"><div class="yourline">'+tokens(s.you)+'</div>'+(level==='Beginner' && s.rom?'<p class="roman">'+s.rom+'</p>':'')+translation(s.en,'translation')+'</div>'+'<button class="listen" data-sound="'+s.youSound+'">'+icon('volume')+' Listen to line</button>'+'<div class="actions"><button class="primary" id="nextLine">'+(index===scenes.length-1?'Start quiz':'Next line')+'</button></div></section>';
 }
 function playBarista(){speak(scene().barSound,$('.replay'))}
 function renderStory(){
@@ -115,9 +123,29 @@ function reset(){
 }
 function renderQuiz(){
   $('#storyDescription').textContent = story.description;
-  const q=bank()[question],jp=isAdvanced();
-  const content=phase==='done'?'<div class="quizbox"><span class="turnchip">'+icon('check')+' '+(jp?'完了':'STORY COMPLETE')+'</span><h2>'+(jp?'お疲れさまでした！':'Story complete!')+'</h2><p>'+(jp?'正解数':'Quiz score')+' <b>'+score+' / '+bank().length+'</b></p><button class="primary" id="restart">'+(jp?'もう一度練習する':'Practice again')+'</button></div>':'<div class="quizbox"><span class="turnchip">'+icon('quiz')+' '+(jp?'クイズ':'STORY QUIZ')+'</span><div class="qnum">'+(jp?'問題':'Question')+' '+(question+1)+' / '+bank().length+'</div><h2>'+q.q+'</h2><div class="choices">'+(q.audio||q.choices).map((v,i)=>'<div class="choice '+(submitted&&i===q.a?'correct':submitted&&i===answer?'missed':i===answer?'selected':'')+'"><button data-choice="'+i+'" aria-pressed="'+(i===answer)+'" '+(submitted?'disabled':'')+'><span>'+String.fromCharCode(65+i)+'</span> '+(q.audio?(jp?'音声':'Recording')+' '+(i+1):v)+'</button>'+(q.audio?'<button class="preview" data-sound="'+v+'" aria-label="'+(jp?'音声を聞く':'Play recording')+' '+(i+1)+'">'+icon('volume')+'</button>':'')+'</div>').join('')+'</div><p role="status">'+(submitted?(answer===q.a?(jp?'正解です！':'Correct!'):(jp?'正解は ':'Correct answer: ')+String.fromCharCode(65+q.a)):'')+'</p><button class="primary" id="submit" '+(answer===null?'disabled':'')+'>'+(submitted?(question===bank().length-1?(jp?'結果を見る':'See results'):(jp?'次の問題':'Next question')):(jp?'答えを確認':'Check answer'))+'</button></div>';
-  lesson.innerHTML='<div class="quizarea"><img src="'+story.quizImage+'.webp" alt="'+story.quizAlt+'">'+content+'</div>'+path();
+  const questions = bank();
+  const q = questions[question];
+  const jp = lang() === 'ja' && isAdvanced();
+  let content;
+  if (phase === 'done') {
+    content = '<div class="quizbox results"><span class="reward-seal">'+icon('stamp')+'</span><h2>'+
+      (reward.first ? 'Passport stamp collected!' : 'Story complete!')+'</h2><p>'+level+' · Quiz score <b>'+score+' / '+questions.length+
+      '</b></p><div class="xp-result">'+icon('spark')+' +'+reward.xp+' XP</div><p>Personal best on this difficulty: '+reward.best+' / '+questions.length+
+      '</p><a class="primary" href="?view=passport">View my passport</a><button class="secondary" id="restart">Practice again</button></div>';
+  } else {
+    const choices = (q.audio || q.choices).map((v,i) => {
+      const state = submitted && i===q.a ? 'correct' : submitted && i===answer ? 'missed' : i===answer ? 'selected' : '';
+      const label = q.audio ? (jp?'音声':'Recording')+' '+(i+1) : v;
+      return '<div class="choice '+state+'"><button data-choice="'+i+'" aria-pressed="'+(i===answer)+'" '+(submitted?'disabled':'')+'><span>'+
+        String.fromCharCode(65+i)+'</span> '+label+'</button>'+(q.audio?'<button class="preview" data-sound="'+v+'" aria-label="Play recording '+(i+1)+'">'+icon('volume')+'</button>':'')+'</div>';
+    }).join('');
+    const feedback = !submitted ? '' : answer===q.a ? (jp?'正解です！':'Correct!') : (jp?'正解は ':'Correct answer: ')+String.fromCharCode(65+q.a);
+    const action = !submitted ? (jp?'答えを確認':'Check answer') : question===questions.length-1 ? (jp?'結果を見る':'See results') : (jp?'次の問題':'Next question');
+    content = '<div class="quizbox"><span class="turnchip">'+icon('quiz')+' '+level+' · '+(jp?'クイズ':'STORY QUIZ')+
+      '</span><div class="qnum">'+(jp?'問題':'Question')+' '+(question+1)+' / '+questions.length+'</div><h2>'+q.q+'</h2><div class="choices">'+choices+
+      '</div><p role="status">'+feedback+'</p><button class="primary" id="submit" '+(answer===null?'disabled':'')+'>'+action+'</button></div>';
+  }
+  lesson.innerHTML='<div class="quizarea"><img src="'+(story.quizImage || cover(story))+'.webp" alt="'+(story.quizAlt || '')+'">'+content+'</div>'+path();
 }
 lesson.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -129,7 +157,7 @@ lesson.addEventListener('click',e=>{
   else if(b.id==='submit'){
     stopAudio();
     if(!submitted){submitted=true;if(answer===bank()[question].a)score++}
-    else if(question===bank().length-1){phase='done'}
+    else if(question===bank().length-1){phase='done';reward=award(story,level,score);refreshXP()}
     else{question++;answer=null;submitted=false}
     renderQuiz();
   }
@@ -146,11 +174,48 @@ $('#level').onchange=e=>{
   else{phase='quiz';question=0;score=0;answer=null;submitted=false;renderQuiz()}
 };
 $('#wordsNav').onclick=wordbook;
-$('#practiceNav').onclick=()=>{hideDialog();window.scrollTo({top:0,behavior:'smooth'})};
-$('#credits').onclick=()=>modal('Audio credits',
+const japaneseCredits =
   '<p><b>The missing sketchbook.</b> The Japanese dialogue, vocabulary, and quiz audio use recordings of the same speaker heard in the café lesson, from the University of Tokyo’s <a href="https://sites.google.com/site/shinnosuketakamichi/publication/jsut">JSUT corpus</a>. Clips are trimmed excerpts. The window-seat reply combines three recordings. Sources include BASIC5000 (0345, 0591, 0800, 1135, 1725, 2619, 4516) and TRAVEL1000 (0082, 0097, 0124, 0148, 0612, 0636, 0643, 0714, 0781), along with the café clips below. Excerpt timings use <a href="https://github.com/sarulab-speech/jsut-label">JSUT labels</a> and <a href="https://github.com/r9y9/jsut-lab">JSUT Lab</a>.</p>'+
   '<p><b>At the café.</b> The greeting is a recording by <a href="https://hinanogimaya.com/862/">Maya Hinanogi</a>. The coffee order was recorded by <a href="https://tatoeba.org/en/user/profile/huizi99">Rieko (huizi99)</a> for <a href="https://tatoeba.org/en/sentences/show/224884">Tatoeba</a> and is used under <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>.</p>'+
   '<p>Other dialogue and pronunciation clips are excerpts from the <a href="https://sites.google.com/site/shinnosuketakamichi/publication/jsut">JSUT corpus</a>, University of Tokyo. The recordings were trimmed and volume-adjusted. Two replies combine excerpts from the same speaker. This private lesson uses the corpus under its personal-use terms. Commercial use requires separate permission.</p>'+
-  '<p>JSUT source recordings: travel1000 (0011, 0022, 0067, 0170, 0550, 0611, 0755, 0810, 0819) and utparaphrase512 (sent124, phrase1). Travel text is adapted from English–Japanese Translation Alignment Data, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. The saved-word excerpts from SNOW E4 use <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> for the text.</p>');
-selectStory(new URLSearchParams(location.search).get('story'));
-playBarista();
+  '<p>JSUT source recordings: travel1000 (0011, 0022, 0067, 0170, 0550, 0611, 0755, 0810, 0819) and utparaphrase512 (sent124, phrase1). Travel text is adapted from English–Japanese Translation Alignment Data, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. The saved-word excerpts from SNOW E4 use <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> for the text.</p>';
+$('#credits').onclick = () => {
+  const audio = destinations.fr.stories.map(item => '<h3>'+item.title+'</h3>'+item.credits).join('') + destinations.de.stories[0].credits;
+  modal('Credits', audio+'<p><a href="assets/destinations/credits.html">Destination photographs</a></p>'+japaneseCredits);
+};
+const params = new URLSearchParams(location.search);
+const selected = catalog.find(item => item.id === params.get('story'));
+const track = params.get('lang');
+const passport = params.get('view') === 'passport';
+function drawTrack(){
+  $('#atlas').innerHTML = renderTrack(track, level);
+}
+refreshXP();
+window.addEventListener('pageshow', event => {
+  if (!event.persisted) return;
+  if (!selected && levels.includes(read('level',''))) level = read('level','Beginner');
+  refreshXP();
+  if (!selected && Object.hasOwn(destinations,track)) drawTrack();
+  else if (!selected) $('#atlas').innerHTML = passport ? renderPassport() : renderHome();
+});
+const nav = passport && !selected ? $('#passportNav') : $('#atlasNav');
+nav.classList.add('active');
+nav.setAttribute('aria-current','page');
+if(selected) {
+  selectStory(selected);
+  playBarista();
+} else if(Object.hasOwn(destinations,track)){
+  document.title = destinations[track].name+' stories · Kotoba';
+  drawTrack();
+  $('#atlas').addEventListener('change', event => {
+    if (event.target.name === 'difficulty' && levels.includes(event.target.value)) {
+      level = event.target.value;
+      save('level',level);
+      drawTrack();
+      $('#atlas input:checked').focus();
+    }
+  });
+} else {
+  document.title = (passport?'My passport':'Language Atlas')+' · Kotoba';
+  $('#atlas').innerHTML = passport ? renderPassport() : renderHome();
+}

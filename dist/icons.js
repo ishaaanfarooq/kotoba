@@ -1,4 +1,13 @@
 const shapes={
+ atlas:'<path d="m12 4 8-2v16l-8 4-8-4V2zM12 4v18M7 7l2 1m6 0 2-1"/>',
+ globe:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4.5" ry="9"/><path d="M3 12h18"/>',
+ passport:'<rect x="5" y="2" width="15" height="20" rx="2"/><circle cx="12.5" cy="10" r="4"/><path d="M9 17h7M8.5 10h8m-4-4c-2 3-2 5 0 8 2-3 2-5 0-8"/>',
+ spark:'<path d="m13 2-9 12h7l-1 8 10-13h-8z"/>',
+ stamp:'<path d="M8 13c2-2 2-4 1-6a3.5 3.5 0 1 1 6 0c-1 2-1 4 1 6l3 2v3H5v-3zM4 21h16"/>',
+ medal:'<circle cx="12" cy="9" r="6"/><path d="m8 14-2 7 6-3 6 3-2-7"/>',
+ mountain:'<path d="m2 20 8-15 5 9 2-4 5 10zM7 11l3 2 3-2"/>',
+ train:'<rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 10h14m-7-7v7m-4 8-3 4m11-4 3 4M8 14h1m6 0h1"/>',
+ music:'<path d="M9 17V5l11-2v12M9 8l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="17" cy="16" rx="3" ry="2"/>',
  story:'<path d="M3 5h18v13H8l-5 3z"/><path d="m10 9 5 3-5 3z"/>',
  book:'<path d="M3 4c4-1 6 0 9 2 3-2 5-3 9-2v14c-3-1-6 0-9 2-3-2-6-3-9-2zM12 6v14"/>',
  levels:'<path d="M5 19v-4m6 4v-9m6 9V5" stroke-width="3"/>',
@@ -19,4 +28,4 @@ const shapes={
  wave:'<path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4"/>',
  play:'<path d="m8 4 12 8-12 8z"/>', user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 1 1 16 0"/>'
 };
-export const icon=n=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+shapes[n]+'</svg>';
+export const icon=n=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(shapes[n] || shapes.book)+'</svg>';
