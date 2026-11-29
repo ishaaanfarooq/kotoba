@@ -1,5 +1,5 @@
-import {levels} from './story.js?v=2';
-import {catalog, destinations, languageOf, cover, read, save, award, refreshXP, renderHome, renderTrack, renderPassport, storyURL} from './passport.js';
+import {levels} from './story.js?v=tap2';
+import {catalog, destinations, languageOf, cover, read, save, award, refreshXP, renderHome, renderTrack, renderPassport, storyURL} from './passport.js?v=tap2';
 import {icon} from './icons.js';
 
 const $=s=>document.querySelector(s);
@@ -7,7 +7,10 @@ document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.datase
 const dialog=$('#detail');
 const lesson=$('#lesson');
 let level=levels.includes(read('level',''))?read('level','Beginner'):'Beginner';
-let index=0,phase='story',audio=null;
+let index=0,phase='story';
+const player = new Audio();
+let playRequest = 0;
+let playingButton = null;
 let question=0,score=0,answer=null,submitted=false;
 const storySelect = $('#stories');
 let story, words, scenes, viewed, reward;
@@ -42,20 +45,47 @@ storySelect.onchange = () => { location.search = 'story='+encodeURIComponent(sto
 window.addEventListener('pagehide', stopAudio);
 const isAdvanced=()=>level==='Advanced';
 $('#level').value=level;
-function speak(id,btn){
+function clearPlayback() {
+  playingButton?.classList.remove('playing');
+  playingButton = null;
+}
+function stopAudio() {
+  playRequest++;
+  player.pause();
+  clearPlayback();
+}
+function speak(id, button) {
   stopAudio();
-  const extension=story.audioExtension || (id==='coffee-order'?'mp3':'wav');
-  const clip=new Audio(story.audioDirectory+'/'+id+'.'+extension);
-  audio=clip;
-  clip.dataset.inDialog=String(Boolean(btn && dialog.contains(btn)));
-  const end=()=>{btn?.classList.remove('playing');if(audio===clip)audio=null};
-  clip.onended=end;clip.onpause=end;
-  clip.play().then(()=>{if(audio===clip)btn?.classList.add('playing')}).catch(error=>{
-    end();
-    if(error.name !== 'NotAllowedError' && error.name !== 'AbortError') $('#announcer').textContent='This recording could not play. Please try again.';
+  const request = playRequest;
+  const extension = story.audioExtension || (id === 'coffee-order' ? 'mp3' : 'wav');
+  const url = new URL(story.audioDirectory+'/'+id+'.'+extension, document.baseURI).href;
+  document.querySelector('.audio-error')?.remove();
+  playingButton = button;
+  if (player.src !== url || player.error) player.src = url;
+  else player.currentTime = 0;
+  player.play().then(() => {
+    if (request === playRequest) button?.classList.add('playing');
+  }).catch(error => {
+    if (request !== playRequest || error.name === 'AbortError') return;
+    clearPlayback();
+    showPlaybackError(button);
   });
 }
-function stopAudio(){if(audio){const old=audio;audio=null;old.pause()}}
+function showPlaybackError(button) {
+  if (!button?.isConnected || document.querySelector('.audio-error')) return;
+  const message = document.createElement('span');
+  message.className = 'audio-error';
+  message.setAttribute('role', 'status');
+  message.textContent = 'Audio could not play. Tap the speaker to retry.';
+  button.after(message);
+}
+player.addEventListener('ended', () => { if (player.ended) clearPlayback() });
+player.addEventListener('error', () => {
+  if (player.error && playingButton) {
+    showPlaybackError(playingButton);
+    clearPlayback();
+  }
+});
 function hideDialog(){if(dialog.open)dialog.close()}
 function modal(title,content){
   stopAudio();
@@ -63,7 +93,7 @@ function modal(title,content){
   dialog.setAttribute('aria-labelledby','modalTitle');
   if(!dialog.open)dialog.showModal();
 }
-dialog.addEventListener('close',()=>{if(audio?.dataset.inDialog==='true')stopAudio()});
+dialog.addEventListener('close',()=>{if(!dialog.open && playingButton && dialog.contains(playingButton))stopAudio()});
 dialog.addEventListener('click',e=>{if(e.target===dialog&&!e.target.closest('#dialogContent'))hideDialog()});
 function meaning(k){
   if(!Object.hasOwn(words,k))return;
@@ -73,6 +103,7 @@ function meaning(k){
     story.words[key][0] === jp && story.words[key][3] === kana);
   const listen = recording ? '<button class="secondary" data-sound="'+recording+'">'+icon('volume')+' Hear pronunciation</button>' : '';
   modal('Word meaning','<div class="definition"><b lang="'+lang()+'">'+jp+'</b><span>'+[kana,roman].filter(Boolean).join(' · ')+'</span><p>'+definition+'</p>'+listen+'</div>');
+  if(recording) speak(recording, dialog.querySelector('[data-sound]'));
 }
 function wordbook(){
   modal('Wordbook','<p class="sub">Words you’ve opened in this story.</p>'+(viewed.size?'<div class="wordlist">'+[...viewed].map(k=>'<button data-word="'+k+'"><b lang="'+lang()+'">'+words[k][0]+'</b><span>'+words[k][1]+'</span></button>').join('')+'</div>':'<p>Tap a word or phrase in the conversation to save it here.</p>'));
@@ -106,7 +137,7 @@ function stage(){
 }
 function response(){
   const s=scene();
-  return '<section class="response"><div class="turnhead"><span class="turnchip">'+icon('book')+' YOUR TURN</span><span class="role">'+(s.role || story.role || 'Customer')+'</span></div><h2>Read your line</h2><p class="hint">'+icon('hand')+' Tap a word or phrase to see its meaning.</p><div class="sentence"><div class="yourline">'+tokens(s.you)+'</div>'+(level==='Beginner' && s.rom?'<p class="roman">'+s.rom+'</p>':'')+translation(s.en,'translation')+'</div>'+'<button class="listen" data-sound="'+s.youSound+'">'+icon('volume')+' Listen to line</button>'+'<div class="actions"><button class="primary" id="nextLine">'+(index===scenes.length-1?'Start quiz':'Next line')+'</button></div></section>';
+  return '<section class="response"><div class="turnhead"><span class="turnchip">'+icon('book')+' YOUR TURN</span><span class="role">'+(s.role || story.role || 'Customer')+'</span></div><h2>Read your line</h2><p class="hint">'+icon('hand')+' Tap a word or phrase to hear it and see its meaning.</p><div class="sentence"><div class="yourline">'+tokens(s.you)+'</div>'+(level==='Beginner' && s.rom?'<p class="roman">'+s.rom+'</p>':'')+translation(s.en,'translation')+'</div>'+'<button class="listen" data-sound="'+s.youSound+'">'+icon('volume')+' Read line aloud</button>'+'<div class="actions"><button class="primary" id="nextLine">'+(index===scenes.length-1?'Start quiz':'Next line')+'</button></div></section>';
 }
 function playBarista(){speak(scene().barSound,$('.replay'))}
 function renderStory(){
@@ -153,7 +184,7 @@ lesson.addEventListener('click',e=>{
   else if(b.dataset.sound)speak(b.dataset.sound,b);
   else if(b.id==='nextLine')advance();
   else if(b.id==='restart'){reset();playBarista()}
-  else if(b.dataset.choice!==undefined&&!submitted){answer=+b.dataset.choice;renderQuiz();const clip=bank()[question].audio?.[answer];if(clip)speak(clip)}
+  else if(b.dataset.choice!==undefined&&!submitted){answer=+b.dataset.choice;renderQuiz();const clip=bank()[question].audio?.[answer];if(clip)speak(clip, lesson.querySelectorAll('.preview')[answer])}
   else if(b.id==='submit'){
     stopAudio();
     if(!submitted){submitted=true;if(answer===bank()[question].a)score++}
@@ -175,9 +206,9 @@ $('#level').onchange=e=>{
 };
 $('#wordsNav').onclick=wordbook;
 const japaneseCredits =
-  '<p><b>The missing sketchbook.</b> The Japanese dialogue, vocabulary, and quiz audio use recordings of the same speaker heard in the café lesson, from the University of Tokyo’s <a href="https://sites.google.com/site/shinnosuketakamichi/publication/jsut">JSUT corpus</a>. Clips are trimmed excerpts. The window-seat reply combines three recordings. Sources include BASIC5000 (0345, 0591, 0800, 1135, 1725, 2619, 4516) and TRAVEL1000 (0082, 0097, 0124, 0148, 0612, 0636, 0643, 0714, 0781), along with the café clips below. Excerpt timings use <a href="https://github.com/sarulab-speech/jsut-label">JSUT labels</a> and <a href="https://github.com/r9y9/jsut-lab">JSUT Lab</a>.</p>'+
+  '<p><b>The missing sketchbook.</b> The Japanese dialogue, vocabulary, and quiz audio use recordings of the same speaker heard in the café lesson, from the University of Tokyo’s <a href="https://sites.google.com/site/shinnosuketakamichi/publication/jsut">JSUT corpus</a>. Clips are trimmed excerpts. Sources include BASIC5000 (0345, 0591, 0800, 1135, 1725, 2619, 2797, 4516) and TRAVEL1000 (0082, 0097, 0124, 0148, 0612, 0636, 0643, 0714, 0781), along with the café clips below. Excerpt timings use <a href="https://github.com/sarulab-speech/jsut-label">JSUT labels</a> and <a href="https://github.com/r9y9/jsut-lab">JSUT Lab</a>.</p>'+
   '<p><b>At the café.</b> The greeting is a recording by <a href="https://hinanogimaya.com/862/">Maya Hinanogi</a>. The coffee order was recorded by <a href="https://tatoeba.org/en/user/profile/huizi99">Rieko (huizi99)</a> for <a href="https://tatoeba.org/en/sentences/show/224884">Tatoeba</a> and is used under <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>.</p>'+
-  '<p>Other dialogue and pronunciation clips are excerpts from the <a href="https://sites.google.com/site/shinnosuketakamichi/publication/jsut">JSUT corpus</a>, University of Tokyo. The recordings were trimmed and volume-adjusted. Two replies combine excerpts from the same speaker. This private lesson uses the corpus under its personal-use terms. Commercial use requires separate permission.</p>'+
+  '<p>Other dialogue and pronunciation clips are excerpts from the <a href="https://sites.google.com/site/shinnosuketakamichi/publication/jsut">JSUT corpus</a>, University of Tokyo. The recordings were trimmed and volume-adjusted. This private lesson uses the corpus under its personal-use terms. Commercial use requires separate permission.</p>'+
   '<p>JSUT source recordings: travel1000 (0011, 0022, 0067, 0170, 0550, 0611, 0755, 0810, 0819) and utparaphrase512 (sent124, phrase1). Travel text is adapted from English–Japanese Translation Alignment Data, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. The saved-word excerpts from SNOW E4 use <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> for the text.</p>';
 $('#credits').onclick = () => {
   const audio = destinations.fr.stories.map(item => '<h3>'+item.title+'</h3>'+item.credits).join('') + destinations.de.stories[0].credits;
@@ -198,12 +229,21 @@ window.addEventListener('pageshow', event => {
   if (!selected && Object.hasOwn(destinations,track)) drawTrack();
   else if (!selected) $('#atlas').innerHTML = passport ? renderPassport() : renderHome();
 });
+const languageMenu = $('#languageMenu');
+document.addEventListener('click', event => {
+  if (!languageMenu.contains(event.target)) languageMenu.open = false;
+});
+languageMenu.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    languageMenu.open = false;
+    languageMenu.querySelector('summary').focus();
+  }
+});
 const nav = passport && !selected ? $('#passportNav') : $('#atlasNav');
 nav.classList.add('active');
 nav.setAttribute('aria-current','page');
 if(selected) {
   selectStory(selected);
-  playBarista();
 } else if(Object.hasOwn(destinations,track)){
   document.title = destinations[track].name+' stories · Kotoba';
   drawTrack();

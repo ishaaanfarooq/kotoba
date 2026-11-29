@@ -28,8 +28,8 @@ export const words = {
 };
 export const scenes = [
   {title:'Place your order',icon:'cup',image:'cafe',bar:['welcome','。'],barSound:'welcome',bRom:'Irasshaimase.',bEn:'Welcome!',you:['coffee','object','please'],youSound:'coffee-order',rom:'Kōhī o kudasai.',en:'Coffee, please.'},
-  {title:'Choose a size',icon:'size',image:'scene-2',bar:['which','size','to','choose','question','？'],barSound:'bar1',bRom:'Dono saizu ni saremasu ka?',bEn:'Which size would you like?',you:['this','large','one','、','request'],youSound:'you1',rom:'Kono ōkii no, onegaishimasu.',en:'This large one, please.'},
-  {title:'Choose a table',icon:'store',image:'scene-3',bar:['this','table','at','alright','is','question','？'],barSound:'bar2',bRom:'Kono tēburu de yoroshii desu ka?',bEn:'Would this table be all right?',you:['yes','、','request'],youSound:'you2',rom:'Hai, onegaishimasu.',en:'Yes, please.'},
+  {title:'Choose a size',icon:'size',image:'scene-2',bar:['which','size','to','choose','question','？'],barSound:'bar1',bRom:'Dono saizu ni saremasu ka?',bEn:'Which size would you like?',you:['this','large','one'],youSound:'large-choice',rom:'Kono ōkii no.',en:'This large one.'},
+  {title:'Choose a table',icon:'store',image:'scene-3',bar:['this','table','at','alright','is','question','？'],barSound:'bar2',bRom:'Kono tēburu de yoroshii desu ka?',bEn:'Would this table be all right?',you:['request'],youSound:'request',rom:'Onegaishimasu.',en:'Yes, please.'},
   {title:'Say thank you',icon:'chat',image:'scene-4',bar:['here','。'],barSound:'here',bRom:'Dōzo.',bEn:'Here you are.',you:['thanks','polite'],youSound:'you3',rom:'Arigatō gozaimasu.',en:'Thank you very much.'}
 ];
 export const levels = ['Beginner','Intermediate','Advanced'];
@@ -39,7 +39,7 @@ export const quizzes = [
     {q:'How do you say ありがとう (arigatō)?',audio:['please','thanks','here'],a:1},
     {q:'What does 大きい (ōkii) mean?',choices:['Hot','Small','Large'],a:2}
   ],[
-    {q:'In この大きいの、お願いします, what does 大きい describe?',choices:['The size of the drink','The price of the drink','The location of the café'],a:0},
+    {q:'In この大きいの, what does 大きい describe?',choices:['The size of the drink','The price of the drink','The location of the café'],a:0},
     {q:'Which recording says お願いします?',audio:['request','polite','alright'],a:0},
     {q:'What does the barista offer with このテーブルでよろしいですか？',choices:['Another drink','A place to sit','A takeaway cup'],a:1}
   ],[

@@ -8,13 +8,18 @@
   <meta name="description" content="Learn Japanese, French, and German through recorded stories. Choose your difficulty, play the quiz, and fill your language passport.">
   <link rel="icon" href="assets/mark.svg">
   <link rel="stylesheet" href="style.css?v=atlas1">
-  <link rel="stylesheet" href="atlas.css?v=1">
+  <link rel="stylesheet" href="atlas.css?v=tap2">
 </head>
 <body>
 <header><div class="navwrap">
   <a class="brand" href="?" aria-label="Kotoba home"><span class="brand-mark"><i data-icon="atlas"></i></span>Kotoba</a>
   <nav aria-label="Main">
-    <a id="atlasNav" class="navitem" href="?"><i data-icon="globe"></i>Atlas</a>
+    <details id="languageMenu"><summary id="atlasNav" class="navitem"><i data-icon="globe"></i>Languages <i data-icon="down"></i></summary>
+      <div class="language-options">
+        <a href="?lang=ja"><span class="country-flag flag-ja"></span>Japanese <small lang="ja">日本語</small></a>
+        <a href="?lang=fr"><span class="country-flag flag-fr"></span>French <small lang="fr">Français</small></a>
+        <a href="?lang=de"><span class="country-flag flag-de"></span>German <small lang="de">Deutsch</small></a>
+      </div></details>
     <a id="passportNav" class="navitem" href="?view=passport"><i data-icon="passport"></i>My passport</a>
   </nav>
   <div class="xp-chip" title="Total experience points"><i data-icon="spark"></i><span id="totalXP">0 XP</span></div>
@@ -31,5 +36,5 @@
 <dialog id="detail"><div id="dialogContent"></div></dialog>
 <div id="announcer" class="sr" aria-live="polite"></div>
 <footer><span>Kotoba <b>·</b> Language Atlas</span><button id="credits">Credits</button></footer>
-<script type="module" src="app.js?v=atlas1"></script>
+<script type="module" src="app.js?v=tap2"></script>
 </body></html>

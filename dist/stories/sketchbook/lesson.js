@@ -1,6 +1,7 @@
 import {previousWords} from './previous-words.js';
 
 const words = {
+  exactlyRight: ["そのとおりです", "sono tōri desu", "That’s right. Use this to confirm what someone has just said.", "そのとおりです"],
   trouble: ["お困りでしたら", "okomari deshitara", "If you’re in trouble or need help. A polite opening for an offer.", "おこまりでしたら"],
   gladly: ["喜んで", "yorokonde", "Gladly or with pleasure.", "よろこんで"],
   help: ["お役に立ちます", "oyaku ni tachimasu", "I can help. Literally, “I’ll be of service.”", "おやくにたちます"],
@@ -74,8 +75,8 @@ const scenes = [
     imageAlt: "A window seat and a bookshelf in the café.",
     bar: ["this", "table", "at", "right", "is", "question", "。"], barSound: "thisTable",
     bRom: "Kono tēburu de yoroshii desu ka?", bEn: "Is this the right table?",
-    you: ["yes", "、", "windowSide", "is", "。"], youSound: "windowSeat",
-    rom: "Hai, madogiwa desu.", en: "Yes, by the window.",
+    you: ["exactlyRight", "。"], youSound: "exactlyRight",
+    rom: "Sono tōri desu.", en: "That’s right.",
   },
   {
     title: "A closer look", icon: "book", image: "assets/scene-2",

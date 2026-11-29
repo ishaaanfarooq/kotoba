@@ -1,5 +1,5 @@
-import {cafe, levels} from './story.js?v=2';
-import {sketchbook} from './stories/sketchbook/lesson.js?v=recorded';
+import {cafe, levels} from './story.js?v=tap2';
+import {sketchbook} from './stories/sketchbook/lesson.js?v=tap2';
 import {frenchStories} from './stories/fr/index.js';
 import {germanStories} from './stories/de/index.js';
 import {icon} from './icons.js';
@@ -69,7 +69,7 @@ export const storyURL = story => '?story='+encodeURIComponent(story.id);
 const langURL = lang => '?lang='+lang;
 function atlasCard(lang, place) {
   const count = stamps(place.stories);
-  return `<a class="destination atlas-${lang}" href="${langURL(lang)}" aria-label="Explore ${place.name} stories">
+  return `<a class="destination atlas-${lang}" href="${langURL(lang)}" aria-label="Choose ${place.name} stories">
     <div class="postcard"><img src="assets/destinations/${lang}.webp" alt=""><span class="country-tag">${flag(lang)} ${place.country}</span></div>
     <div class="card-body"><div class="card-heading"><h3>${place.name}</h3><span lang="${lang}">${place.native}</span></div>
     <div class="card-meta">${icon('book')} ${place.stories.length} stories <span class="dot">·</span> 3 difficulties</div>
@@ -80,15 +80,16 @@ export function renderHome() {
   const xp = totalXP();
   return `<section class="hero">
     <div class="hero-copy"><div class="rank-tag">${icon('globe')} LANGUAGE ATLAS</div>
-    <h1>Your language<br><em>passport.</em></h1><p>Pick a language, step into a story, and earn passport stamps as you learn.</p>
-    <a class="hero-link" href="#destinations">${icon('pin')} Choose a destination</a></div>
+    <h1>Your language<br><em>passport.</em></h1><p>Choose a language and play a story. Finish its quiz to earn XP and stamp your passport.</p>
+    <div class="quest-start" aria-label="Choose a language" role="group">${Object.entries(destinations).map(([lang,place])=>
+      `<a class="hero-link" href="${langURL(lang)}">${flag(lang)} ${place.name}</a>`).join('')}</div></div>
     <div class="hero-art"><img src="assets/passport-hero.webp" alt=""></div>
   </section>
   <div class="traveler-strip">
     <div class="rank-progress"><span class="rank-icon">${icon('medal')}</span><div><strong>${rank(xp)}</strong>${progressBar(xp%100,100)}</div><small>${xp%100}/100 XP</small></div>
     <a href="?view=passport">${icon('stamp')} <strong>${stamps(catalog)} / ${catalog.length}</strong> stamps</a>
   </div>
-  <section id="destinations" class="dest-section"><div class="section-head"><h2>Choose a destination<span>.</span></h2><span>${icon('globe')} 3 languages</span></div>
+  <section id="destinations" class="dest-section"><div class="section-head"><h2>Your destinations<span>.</span></h2><span>${icon('globe')} 3 languages</span></div>
   <div class="destination-grid">${Object.entries(destinations).map(([lang,p])=>atlasCard(lang,p)).join('')}</div></section>`;
 }
 function storyCard(story, level) {
@@ -106,7 +107,7 @@ export function renderTrack(lang, level) {
   <p>${icon('stamp')} ${stamps(place.stories)} of ${place.stories.length} story stamps earned</p></section>
   <fieldset class="difficulty"><legend>Choose your difficulty</legend><div>${levels.map((l,i)=>
     `<label><input type="radio" name="difficulty" value="${l}" ${l===level?'checked':''}><span><b>${l}</b><small>${points[i]} XP per answer</small></span></label>`).join('')}</div></fieldset>
-  <div class="section-head"><h2>Story quests<span>.</span></h2></div><div class="mission-grid">${place.stories.map(s=>storyCard(s,level)).join('')}</div>`;
+  <div class="section-head"><h2>Choose your story<span>.</span></h2></div><div class="mission-grid">${place.stories.map(s=>storyCard(s,level)).join('')}</div>`;
 }
 export function renderPassport() {
   const xp = totalXP();
