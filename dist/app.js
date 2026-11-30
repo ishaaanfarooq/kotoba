@@ -1,5 +1,7 @@
 import {levels} from './story.js?v=tap2';
-import {catalog, destinations, languageOf, cover, read, save, award, refreshXP, renderHome, renderTrack, renderPassport, storyURL} from './passport.js?v=tap2';
+import {catalog, destinations, languageOf, cover, points, award, refreshXP, renderHome, renderTrack, renderPassport, storyURL} from './passport.js?v=daily1';
+import {read, save} from './storage.js';
+import {mountDaily} from './daily-practice.js';
 import {icon} from './icons.js';
 
 const $=s=>document.querySelector(s);
@@ -57,11 +59,11 @@ function stopAudio() {
   player.pause();
   clearPlayback();
 }
-function speak(id, button) {
+function speak(id, button, source = story) {
   stopAudio();
   const request = playRequest;
-  const extension = story.audioExtension || (id === 'coffee-order' ? 'mp3' : 'wav');
-  const url = new URL(story.audioDirectory+'/'+id+'.'+extension, document.baseURI).href;
+  const extension = source.audioExtension || (id === 'coffee-order' ? 'mp3' : 'wav');
+  const url = new URL(source.audioDirectory+'/'+id+'.'+extension, document.baseURI).href;
   document.querySelector('.audio-error')?.remove();
   playingButton = button;
   if (player.src !== url || player.error) player.src = url;
@@ -220,13 +222,14 @@ $('#credits').onclick = () => {
 const params = new URLSearchParams(location.search);
 const selected = catalog.find(item => item.id === params.get('story'));
 const track = params.get('lang');
+const daily = !selected && Object.hasOwn(destinations, track) && params.get('view') === 'daily';
 const passport = params.get('view') === 'passport';
 function drawTrack(){
   $('#atlas').innerHTML = renderTrack(track, level);
 }
 refreshXP();
 window.addEventListener('pageshow', event => {
-  if (!event.persisted) return;
+  if (!event.persisted || daily) return;
   if (!selected && levels.includes(read('level',''))) level = read('level','Beginner');
   refreshXP();
   if (!selected && Object.hasOwn(destinations,track)) drawTrack();
@@ -247,6 +250,11 @@ nav.classList.add('active');
 nav.setAttribute('aria-current','page');
 if(selected) {
   selectStory(selected);
+} else if(daily) {
+  const place = destinations[track];
+  const dailyLevel = levels.includes(params.get('level')) ? params.get('level') : level;
+  document.title = place.name+' daily practice · Kotoba';
+  mountDaily($('#atlas'), {place,lang:track,level:dailyLevel,points:points[levels.indexOf(dailyLevel)],speak,stopAudio,refreshXP});
 } else if(Object.hasOwn(destinations,track)){
   document.title = destinations[track].name+' stories · Kotoba';
   drawTrack();

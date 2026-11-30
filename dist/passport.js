@@ -2,6 +2,8 @@ import {cafe, levels} from './story.js?v=tap2';
 import {sketchbook} from './stories/sketchbook/lesson.js?v=tap2';
 import {frenchStories} from './stories/fr/index.js';
 import {germanStories} from './stories/de/index.js';
+import {read, save} from './storage.js';
+import {dailyKey, dailyProgress, dailyLength, dailyXP} from './daily.js';
 import {icon} from './icons.js';
 
 export const destinations = {
@@ -20,15 +22,7 @@ export function cover(story) {
   const lang = languageOf(story);
   return art[lang][destinations[lang].stories.indexOf(story)];
 }
-export function read(key, fallback) {
-  try { return JSON.parse(localStorage.getItem('kotoba.'+key)) ?? fallback }
-  catch { return fallback }
-}
-export function save(key, value) {
-  try { localStorage.setItem('kotoba.'+key, JSON.stringify(value)) } catch {}
-}
-
-const points = [10, 15, 20];
+export const points = [10, 15, 20];
 const rewardKey = (story, level) => 'best.'+story.id+'.'+level;
 const bestScores = new Map();
 function bestScore(story, level) {
@@ -40,7 +34,7 @@ function bestScore(story, level) {
 function hasStamp(story) { return levels.some(level => bestScore(story, level) !== null) }
 function stamps(stories) { return stories.filter(hasStamp).length }
 function totalXP() {
-  return catalog.reduce((sum, story) => sum + (hasStamp(story) ? 20 : 0) +
+  return dailyXP() + catalog.reduce((sum, story) => sum + (hasStamp(story) ? 20 : 0) +
     levels.reduce((xp, level, i) => xp + (bestScore(story, level) || 0) * points[i], 0), 0);
 }
 export function award(story, level, score) {
@@ -80,7 +74,7 @@ export function renderHome() {
   const xp = totalXP();
   return `<section class="hero">
     <div class="hero-copy"><div class="rank-tag">${icon('globe')} LANGUAGE ATLAS</div>
-    <h1>Your language<br><em>passport.</em></h1><p>Choose a language and play a story. Finish its quiz to earn XP and stamp your passport.</p>
+    <h1>Your language<br><em>passport.</em></h1><p>Choose a language for daily practice or play a story to earn a passport stamp.</p>
     <div class="quest-start" aria-label="Choose a language" role="group">${Object.entries(destinations).map(([lang,place])=>
       `<a class="hero-link" href="${langURL(lang)}">${flag(lang)} ${place.name}</a>`).join('')}</div></div>
     <div class="hero-art"><img src="assets/passport-hero.webp" alt=""></div>
@@ -101,12 +95,19 @@ function storyCard(story, level) {
 }
 export function renderTrack(lang, level) {
   const place = destinations[lang];
+  const progress = dailyProgress(dailyKey(lang,level));
+  const completed = progress.answers.length === dailyLength;
+  const action = completed ? "View today's result" : progress.answers.length ? 'Resume daily quiz' : 'Start daily quiz';
   return `<a class="crumb" href="?">${icon('globe')} Language atlas</a>
   <section class="track-banner" style="background-image:linear-gradient(90deg,rgba(15,39,32,.94),rgba(15,39,32,.75) 52%,rgba(15,39,32,.18)),url('assets/destinations/${lang}.webp')">
   <div class="rank-tag">${flag(lang)} ${place.country}</div><h1>${place.name}<span lang="${lang}">${place.native}</span></h1>
   <p>${icon('stamp')} ${stamps(place.stories)} of ${place.stories.length} story stamps earned</p></section>
   <fieldset class="difficulty"><legend>Choose your difficulty</legend><div>${levels.map((l,i)=>
     `<label><input type="radio" name="difficulty" value="${l}" ${l===level?'checked':''}><span><b>${l}</b><small>${points[i]} XP per answer</small></span></label>`).join('')}</div></fieldset>
+  <section class="daily-invite">
+    <div><h2>Daily practice</h2><p>${completed ? 'Completed today · '+progress.xp+' XP' : dailyLength+' questions · '+level+' · New each day'}</p></div>
+    <a class="primary" href="?lang=${lang}&amp;view=daily&amp;level=${level}">${icon(completed?'check':'quiz')} ${action}</a>
+  </section>
   <div class="section-head"><h2>Choose your story<span>.</span></h2></div><div class="mission-grid">${place.stories.map(s=>storyCard(s,level)).join('')}</div>`;
 }
 export function renderPassport() {

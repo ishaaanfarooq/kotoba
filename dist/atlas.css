@@ -162,3 +162,17 @@ footer {margin-top:19px;border-top:1px solid var(--line)}
   .quest-start .hero-link {min-height:34px;padding:5px 9px}
   .hero:has(.quest-start) {grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
 }
+
+.daily-invite {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;padding:1.25rem 1.5rem;background:#edf1e6;border:1px solid var(--line);border-radius:15px}
+.daily-invite h2,.daily-head h1 {font:600 2rem/1.1 var(--serif);letter-spacing:-.045em}
+.daily-invite p,.daily-head p {margin-top:.4rem;color:var(--muted)}
+.daily-invite .primary {width:auto;padding:.6rem 1rem;text-decoration:none}
+.daily-page {max-width:44rem;margin:0 auto;background:#fffefa;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.daily-head {background:var(--pine);color:#fffbea;padding:1.3rem clamp(1.3rem,4vw,2rem)}
+.daily-head p {color:#e2ece2}
+.daily-page .qnum {margin:0 0 .5rem}
+.daily-page .daily-phrase {font-size:1.35rem;font-weight:600;line-height:1.5}
+.daily-page .daily-reading {color:var(--muted)}
+.daily-page .listen {margin:0 0 .8rem}
+.daily-page .choices {margin-top:.7rem}
+.daily-page .results p {margin:1rem 0}
