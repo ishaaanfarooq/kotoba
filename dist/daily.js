@@ -16,8 +16,8 @@ export function dailyProgress(key) {
   return read(key, sessionProgress.get(key) || {answers:[], xp:0});
 }
 
-export function recordDaily(key, answers, xp) {
-  const progress = {answers, xp};
+export function recordDaily(key, answers, xp, storyIds) {
+  const progress = {answers, xp, storyIds};
   sessionProgress.set(key, progress);
   save(key, progress);
 }

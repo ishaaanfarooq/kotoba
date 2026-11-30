@@ -1,7 +1,7 @@
 import {levels} from './story.js?v=tap2';
-import {catalog, destinations, languageOf, cover, points, award, refreshXP, renderHome, renderTrack, renderPassport, storyURL} from './passport.js?v=daily1';
+import {catalog, destinations, languageOf, cover, points, award, refreshXP, renderHome, renderTrack, renderPassport, storyURL} from './passport.js?v=world1';
 import {read, save} from './storage.js';
-import {mountDaily} from './daily-practice.js';
+import {mountDaily} from './daily-practice.js?v=world1';
 import {icon} from './icons.js';
 
 const $=s=>document.querySelector(s);
@@ -216,7 +216,12 @@ const japaneseCredits =
   '<p>Other dialogue and pronunciation clips are excerpts from the <a href="https://sites.google.com/site/shinnosuketakamichi/publication/jsut">JSUT corpus</a>, University of Tokyo. The recordings were trimmed and volume-adjusted. This private lesson uses the corpus under its personal-use terms. Commercial use requires separate permission.</p>'+
   '<p>JSUT source recordings: travel1000 (0011, 0022, 0067, 0170, 0550, 0611, 0755, 0810, 0819) and utparaphrase512 (sent124, phrase1). Travel text is adapted from English–Japanese Translation Alignment Data, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. The saved-word excerpts from SNOW E4 use <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> for the text.</p>';
 $('#credits').onclick = () => {
-  const audio = destinations.fr.stories.map(item => '<h3>'+item.title+'</h3>'+item.credits).join('') + destinations.de.stories[0].credits;
+  const seen = new Set();
+  const audio = catalog.filter(item => {
+    if (!item.credits || seen.has(item.credits)) return false;
+    seen.add(item.credits);
+    return true;
+  }).map(item => '<h3>'+item.title+'</h3>'+item.credits).join('');
   modal('Credits', audio+'<p><a href="assets/destinations/credits.html">Destination photographs</a></p>'+japaneseCredits);
 };
 const params = new URLSearchParams(location.search);
@@ -225,6 +230,7 @@ const track = params.get('lang');
 const daily = !selected && Object.hasOwn(destinations, track) && params.get('view') === 'daily';
 const passport = params.get('view') === 'passport';
 function drawTrack(){
+  $('#atlas').dataset.day = new Date().toDateString();
   $('#atlas').innerHTML = renderTrack(track, level);
 }
 refreshXP();
@@ -258,8 +264,24 @@ if(selected) {
 } else if(Object.hasOwn(destinations,track)){
   document.title = destinations[track].name+' stories · Kotoba';
   drawTrack();
+  const refreshDay = () => {
+    if ($('#atlas').dataset.day !== new Date().toDateString()) drawTrack();
+  };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshDay() });
+  const refreshAtMidnight = () => {
+    const now = new Date();
+    const tomorrow = new Date(now);
+    tomorrow.setHours(24,0,0,0);
+    setTimeout(() => { refreshDay(); refreshAtMidnight() }, tomorrow - now + 100);
+  };
+  refreshAtMidnight();
+  $('#atlas').addEventListener('click', event => {
+    const button = event.target.closest('[data-example]');
+    if (button) speak(button.dataset.example, button, catalog.find(item => item.id === button.dataset.source));
+  });
   $('#atlas').addEventListener('change', event => {
     if (event.target.name === 'difficulty' && levels.includes(event.target.value)) {
+      stopAudio();
       level = event.target.value;
       save('level',level);
       drawTrack();
@@ -269,4 +291,16 @@ if(selected) {
 } else {
   document.title = (passport?'My passport':'Language Atlas')+' · Kotoba';
   $('#atlas').innerHTML = passport ? renderPassport() : renderHome();
+}
+
+if (!selected && !passport && !Object.hasOwn(destinations,track)) {
+  $('#atlas').addEventListener('click', event => {
+    const control = event.target.closest('.motion-control');
+    if (!control) return;
+    const paused = control.getAttribute('aria-pressed') !== 'true';
+    save('mapPaused',paused);
+    control.closest('.world-select').dataset.paused = String(paused);
+    control.setAttribute('aria-pressed',String(paused));
+    control.innerHTML = icon(paused?'play':'pause');
+  });
 }

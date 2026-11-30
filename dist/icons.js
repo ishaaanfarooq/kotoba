@@ -1,4 +1,5 @@
 const shapes={
+ pause:'<path d="M8 5v14m8-14v14" stroke-width="3"/>',
  atlas:'<path d="m12 4 8-2v16l-8 4-8-4V2zM12 4v18M7 7l2 1m6 0 2-1"/>',
  globe:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4.5" ry="9"/><path d="M3 12h18"/>',
  passport:'<rect x="5" y="2" width="15" height="20" rx="2"/><circle cx="12.5" cy="10" r="4"/><path d="M9 17h7M8.5 10h8m-4-4c-2 3-2 5 0 8 2-3 2-5 0-8"/>',

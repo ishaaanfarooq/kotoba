@@ -3,13 +3,15 @@ import {sketchbook} from './stories/sketchbook/lesson.js?v=tap2';
 import {frenchStories} from './stories/fr/index.js';
 import {germanStories} from './stories/de/index.js';
 import {read, save} from './storage.js';
-import {dailyKey, dailyProgress, dailyLength, dailyXP} from './daily.js';
+import {dailyKey, dailyProgress, dailyLength, dailyXP} from './daily.js?v=world1';
+import {museumStory, hotelStory, kitchenStory, cruiseStory, cyclingStory, fishingStory} from './stories/travel.js';
+import {wordOfDay} from './word-of-day.js';
 import {icon} from './icons.js';
 
 export const destinations = {
-  ja: {name:'Japanese', native:'日本語', country:'Japan', code:'JPN', stories:[cafe, sketchbook]},
-  fr: {name:'French', native:'Français', country:'France', code:'FRA', stories:frenchStories},
-  de: {name:'German', native:'Deutsch', country:'Germany', code:'DEU', stories:germanStories},
+  ja: {name:'Japanese', native:'日本語', country:'Japan', code:'JPN', stories:[cafe, sketchbook, museumStory, cruiseStory]},
+  fr: {name:'French', native:'Français', country:'France', code:'FRA', stories:[...frenchStories, hotelStory, cyclingStory]},
+  de: {name:'German', native:'Deutsch', country:'Germany', code:'DEU', stories:[...germanStories, kitchenStory, fishingStory]},
 };
 export const catalog = Object.values(destinations).flatMap(place => place.stories);
 export const languageOf = story => story.lang || 'ja';
@@ -20,7 +22,7 @@ const art = {
 };
 export function cover(story) {
   const lang = languageOf(story);
-  return art[lang][destinations[lang].stories.indexOf(story)];
+  return story.cover || art[lang][destinations[lang].stories.indexOf(story)];
 }
 export const points = [10, 15, 20];
 const rewardKey = (story, level) => 'best.'+story.id+'.'+level;
@@ -63,28 +65,24 @@ export const storyURL = story => '?story='+encodeURIComponent(story.id);
 const langURL = lang => '?lang='+lang;
 function atlasCard(lang, place) {
   const count = stamps(place.stories);
-  return `<a class="destination atlas-${lang}" href="${langURL(lang)}" aria-label="Choose ${place.name} stories">
-    <div class="postcard"><img src="assets/destinations/${lang}.webp" alt=""><span class="country-tag">${flag(lang)} ${place.country}</span></div>
-    <div class="card-body"><div class="card-heading"><h3>${place.name}</h3><span lang="${lang}">${place.native}</span></div>
-    <div class="card-meta">${icon('book')} ${place.stories.length} stories <span class="dot">·</span> 3 difficulties</div>
-    <div class="card-progress">${progressBar(count,place.stories.length)}<span>${count}/${place.stories.length} stamps</span></div></div>
+  return `<a class="island atlas-${lang}" href="${langURL(lang)}" aria-label="Choose ${place.name}">
+    <span class="island-art" aria-hidden="true"><i class="sea-glint"></i><i class="drifting-cloud"></i></span>
+    <span class="island-label"><span class="island-country">${flag(lang)} ${place.country}</span>
+    <strong>${place.name}</strong><span class="island-native" lang="${lang}">${place.native}</span>
+    <span class="island-progress">${icon('stamp')} ${count}/${place.stories.length} stamps</span></span>
   </a>`;
 }
 export function renderHome() {
   const xp = totalXP();
-  return `<section class="hero">
-    <div class="hero-copy"><div class="rank-tag">${icon('globe')} LANGUAGE ATLAS</div>
-    <h1>Your language<br><em>passport.</em></h1><p>Choose a language for daily practice or play a story to earn a passport stamp.</p>
-    <div class="quest-start" aria-label="Choose a language" role="group">${Object.entries(destinations).map(([lang,place])=>
-      `<a class="hero-link" href="${langURL(lang)}">${flag(lang)} ${place.name}</a>`).join('')}</div></div>
-    <div class="hero-art"><img src="assets/passport-hero.webp" alt=""></div>
+  const paused = read('mapPaused',false);
+  return `<section class="world-select" aria-labelledby="world-title" data-paused="${paused}">
+    <div class="world-heading"><div><span class="world-kicker">${icon('globe')} Language atlas</span>
+    <h1 id="world-title">Choose your language<span>.</span></h1></div>
+    <button class="motion-control" aria-pressed="${paused}" aria-label="Pause map animation" title="Pause map animation">${icon(paused?'play':'pause')}</button></div>
+    <div class="islands">${Object.entries(destinations).map(([lang,p])=>atlasCard(lang,p)).join('')}</div>
   </section>
-  <div class="traveler-strip">
-    <div class="rank-progress"><span class="rank-icon">${icon('medal')}</span><div><strong>${rank(xp)}</strong>${progressBar(xp%100,100)}</div><small>${xp%100}/100 XP</small></div>
-    <a href="?view=passport">${icon('stamp')} <strong>${stamps(catalog)} / ${catalog.length}</strong> stamps</a>
-  </div>
-  <section id="destinations" class="dest-section"><div class="section-head"><h2>Your destinations<span>.</span></h2><span>${icon('globe')} 3 languages</span></div>
-  <div class="destination-grid">${Object.entries(destinations).map(([lang,p])=>atlasCard(lang,p)).join('')}</div></section>`;
+  <div class="traveler-strip"><div class="rank-progress"><span class="rank-icon">${icon('medal')}</span><div><strong>${rank(xp)}</strong>${progressBar(xp%100,100)}</div><small>${xp%100}/100 XP</small></div>
+    <a href="?view=passport">${icon('passport')} <strong>${stamps(catalog)} / ${catalog.length}</strong> stamps</a></div>`;
 }
 function storyCard(story, level) {
   const best = bestScore(story,level);
@@ -95,6 +93,7 @@ function storyCard(story, level) {
 }
 export function renderTrack(lang, level) {
   const place = destinations[lang];
+  const today = wordOfDay(lang,place.stories);
   const progress = dailyProgress(dailyKey(lang,level));
   const completed = progress.answers.length === dailyLength;
   const action = completed ? "View today's result" : progress.answers.length ? 'Resume daily quiz' : 'Start daily quiz';
@@ -104,11 +103,16 @@ export function renderTrack(lang, level) {
   <p>${icon('stamp')} ${stamps(place.stories)} of ${place.stories.length} story stamps earned</p></section>
   <fieldset class="difficulty"><legend>Choose your difficulty</legend><div>${levels.map((l,i)=>
     `<label><input type="radio" name="difficulty" value="${l}" ${l===level?'checked':''}><span><b>${l}</b><small>${points[i]} XP per answer</small></span></label>`).join('')}</div></fieldset>
-  <section class="daily-invite">
-    <div><h2>Daily practice</h2><p>${completed ? 'Completed today · '+progress.xp+' XP' : dailyLength+' questions · '+level+' · New each day'}</p></div>
+  <div class="hub-dailies"><section class="word-card">
+    <div class="hub-label">${icon('book')} Word of the day</div>
+    <h2 lang="${lang}">${today.word}</h2><p class="word-gloss">${today.reading ? today.reading+' · ' : ''}${today.meaning}</p>
+    <p class="word-example" lang="${lang}">${today.example}</p><p>${today.translation}</p>
+    <button class="listen" data-example="${today.clip}" data-source="${today.story.id}">${icon('volume')} Hear the example</button>
+  </section><section class="daily-invite">
+    <div><div class="hub-label">${icon('quiz')} ${dailyLength} questions</div><h2>Daily quiz</h2><p>${completed ? 'Completed today · '+progress.xp+' XP' : level+' · New each day'}</p></div>
     <a class="primary" href="?lang=${lang}&amp;view=daily&amp;level=${level}">${icon(completed?'check':'quiz')} ${action}</a>
-  </section>
-  <div class="section-head"><h2>Choose your story<span>.</span></h2></div><div class="mission-grid">${place.stories.map(s=>storyCard(s,level)).join('')}</div>`;
+  </section></div>
+  <div class="section-head"><h2>Practice stories<span>.</span></h2></div><div class="mission-grid">${place.stories.map(s=>storyCard(s,level)).join('')}</div>`;
 }
 export function renderPassport() {
   const xp = totalXP();

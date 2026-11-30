@@ -176,3 +176,59 @@ footer {margin-top:19px;border-top:1px solid var(--line)}
 .daily-page .listen {margin:0 0 .8rem}
 .daily-page .choices {margin-top:.7rem}
 .daily-page .results p {margin:1rem 0}
+
+.world-select {--ocean:#07595b;background:#fff9e9;border:2px solid var(--pine);border-radius:18px;overflow:hidden;box-shadow:0 5px 0 #163f3429}
+.world-heading {display:flex;align-items:center;justify-content:space-between;gap:16px;color:#fffae5;background:var(--pine);padding:clamp(18px,3vw,32px) clamp(18px,3vw,38px)}
+.world-kicker,.island-country,.hub-label {display:flex;align-items:center;gap:8px;font:700 .82rem/1.2 var(--sans);letter-spacing:.09em;text-transform:uppercase}
+.world-kicker {color:#f7d582}
+.world-heading h1 {font:700 clamp(2.25rem,5.6vw,5rem)/1.05 var(--serif);letter-spacing:-.06em;margin:7px 0 0}
+.world-heading h1 span {color:#f7c95b}
+.motion-control {color:#fff3bf;border:1px solid #9fb99c;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none}
+.islands {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.island {display:flex;flex-direction:column;text-decoration:none;min-width:0;color:var(--pine);position:relative}
+.island:focus-visible {z-index:1;outline:4px solid #efac23;outline-offset:-4px}
+.island-art {display:block;position:relative;isolation:isolate;overflow:hidden;aspect-ratio:1;background:var(--ocean) url('assets/island-map.webp') left center / 300% 100% no-repeat}
+.atlas-fr .island-art {background-position:center}
+.atlas-de .island-art {background-position:right center}
+.sea-glint {position:absolute;bottom:7%;left:13%;width:24px;height:2px;box-shadow:7px 3px 0 #d6fff4,-5px 9px 0 #e8ffe6,33px -15px 0 #f7ffce;background:#e9fffa;animation:ripple 3.6s ease-in-out infinite alternate}
+.drifting-cloud {position:absolute;top:10%;left:-20%;width:38px;height:6px;background:#fff4da;box-shadow:6px -4px #fff4da,12px -8px #fff4da,16px -12px #fff4da,25px -5px #fff4da,8px 3px #d7e5d5;opacity:.78;animation:cross-map 23s linear infinite}
+.atlas-fr .drifting-cloud {animation-delay:-15s;top:19%}.atlas-de .drifting-cloud {animation-delay:-8s}
+.atlas-fr .sea-glint {animation-delay:-1.8s}.atlas-de .sea-glint {animation-delay:-1s}
+@keyframes ripple {from {transform:translateX(0) scaleX(.65);opacity:.3}to {transform:translateX(13px) scaleX(1.15);opacity:.95}}
+@keyframes cross-map {to {left:105%}}
+.world-select[data-paused=true] .island-art i {animation-play-state:paused}
+.island-label {display:grid;grid-template-columns:1fr auto;align-items:center;gap:.25rem .5rem;flex:1;padding:clamp(14px,2vw,24px);border-top:3px solid #224f47;background:#fff9e9}
+.island+.island .island-label {border-left:1px solid #d3d3b9}
+.island:hover .island-label,.island:focus-visible .island-label {background:#ffe7a2}
+.island-country {grid-column:1/-1;letter-spacing:.075em;color:#536256}
+.island-label strong {font:700 clamp(1.6rem,3.3vw,2.8rem)/1.15 var(--serif);letter-spacing:-.055em}
+.island-native {font-size:1rem;color:#445d51}
+.island-progress {display:flex;align-items:center;gap:5px;grid-column:1/-1;margin-top:4px;font-size:.86rem}
+.island-progress svg {width:15px}
+.hub-dailies {display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}
+.word-card,.hub-dailies .daily-invite {min-width:0;border:1px solid #cecfb8;border-radius:15px;padding:clamp(17px,2.5vw,28px)}
+.word-card {background:#fff9e7}.word-card h2 {font:600 2rem/1.25 var(--serif);margin:10px 0 0}
+.word-card p {line-height:1.4;margin:4px 0}.word-card .word-example {margin-top:12px;font-weight:600}
+.word-gloss,.word-example+p {color:var(--muted)}
+.hub-label {color:#55634d}
+.hub-dailies .daily-invite {display:flex;align-items:flex-start;flex-direction:column;justify-content:space-between}
+.daily-invite .hub-label {margin-bottom:14px}
+@media(max-width:650px) {
+ .islands {grid-template-columns:1fr}
+ .island {display:grid;grid-template-columns:37% 1fr}
+ .island-art {height:100%;aspect-ratio:auto;min-height:118px}
+ .island-label {border:0;padding:14px}
+ .island+.island {border-top:1px solid #cbd2bb}
+ .island+.island .island-label {border-left:0}
+ .island-label strong {font-size:1.65rem}
+ .hub-dailies {grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce) {
+ .island-art i {animation:none}
+ .motion-control {display:none}
+}
+@media(max-width:400px) {
+ .navwrap .brand-mark,.navwrap .xp-chip svg {display:none}
+ .navwrap,.navwrap nav {gap:7px}
+ .navwrap .navitem {font-size:.77rem}
+}

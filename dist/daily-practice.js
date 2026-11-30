@@ -1,8 +1,10 @@
-import {dailyKey, dailyProgress, dailyQuestions, localDay, recordDaily} from './daily.js';
+import {dailyKey, dailyProgress, dailyQuestions, localDay, recordDaily} from './daily.js?v=world1';
 import {icon} from './icons.js';
 
 export function mountDaily(root, {place, lang, level, points, speak, stopAudio, refreshXP}) {
-  let day, key, questions, answers;
+  let day, key, questions, answers, storyIds;
+  // Quizzes saved before the catalog expansion drew from these original stories.
+  const originalIds = ['cafe','sketchbook','fr-market','fr-concert','de-last-train','de-mountain-trail'];
   let checked = false;
   let selected = null;
 
@@ -10,8 +12,11 @@ export function mountDaily(root, {place, lang, level, points, speak, stopAudio, 
     stopAudio();
     day = localDay();
     key = dailyKey(lang, level, day);
-    questions = dailyQuestions(place, lang, level, day);
-    answers = dailyProgress(key).answers;
+    const saved = dailyProgress(key);
+    answers = saved.answers;
+    storyIds = saved.storyIds || (answers.length ? originalIds : place.stories.map(story => story.id));
+    const stories = place.stories.filter(story => storyIds.includes(story.id));
+    questions = dailyQuestions({stories}, lang, level, day);
     checked = false;
     selected = null;
     render();
@@ -73,7 +78,7 @@ export function mountDaily(root, {place, lang, level, points, speak, stopAudio, 
         if (dailyProgress(key).answers.length !== answers.length) { resume(); return }
         answers = [...answers, selected];
         checked = true;
-        recordDaily(key, answers, answers.length === questions.length ? score()*points : 0);
+        recordDaily(key, answers, answers.length === questions.length ? score()*points : 0, storyIds);
         refreshXP();
       } else {
         checked = false;
