@@ -6,14 +6,21 @@ import cruise from './ja-trip/lines.js';
 import cycling from './fr-trip/lines.js';
 import fishing from './de-trip/lines.js';
 
-function travelStory(lang, id, content, quizzes, folder = 'extra') {
+import {basics as japaneseBasics} from './ja-basics/index.js';
+import {basics as frenchBasics} from './fr-basics/index.js';
+import {basics as germanBasics} from './de-basics/index.js';
+
+function travelStory(lang, id, content, quizzes, folder = 'extra', art = lang+'-'+(folder === 'extra' ? 'lesson' : folder)) {
   const words = {};
   const scenes = content.scenes.map(({title, context, lines:[host,guest]}) => {
-    for (const line of [host,guest]) words[line.id] = [line.text,line.reading || '',line.en,''];
+    for (const line of [host,guest]) {
+      const meaning = line.note ? line.en+' '+line.note : line.en;
+      words[line.id] = [line.text,line.reading || '',meaning,''];
+    }
     return {title, context, imageAlt:content.title, icon:'chat', bar:[host.id], barSound:host.id, bRom:host.reading, bEn:host.en,
       you:[guest.id], youSound:guest.id, rom:guest.reading, en:guest.en};
   });
-  const cover = 'assets/destinations/'+lang+(folder === 'extra' ? '-lesson' : '-trip');
+  const cover = 'assets/destinations/'+art;
   return {...content, id, lang, words, scenes, quizzes, cover, quizImage:cover,
     audioDirectory:'stories/'+lang+'-'+folder+'/audio', audioExtension:'mp3'};
 }
@@ -69,3 +76,9 @@ export const kitchenStory = travelStory('de','de-kitchen',kitchen,[
 export const cruiseStory = travelStory('ja','ja-cruise',cruise,cruise.quizzes,'trip');
 export const cyclingStory = travelStory('fr','fr-canal',cycling,cycling.quizzes,'trip');
 export const fishingStory = travelStory('de','de-lake',fishing,fishing.quizzes,'trip');
+
+export const travelBasics = Object.fromEntries(
+  Object.entries({ja:japaneseBasics, fr:frenchBasics, de:germanBasics}).map(([lang, lessons]) => [
+    lang, lessons.map(lesson => travelStory(lang, lesson.id, lesson, lesson.quizzes, 'basics', lesson.id)),
+  ])
+);

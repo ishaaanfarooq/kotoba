@@ -1,5 +1,5 @@
 import {levels} from './story.js?v=tap2';
-import {catalog, destinations, languageOf, cover, points, award, refreshXP, renderHome, renderTrack, renderPassport, storyURL} from './passport.js?v=world1';
+import {catalog, destinations, languageOf, cover, points, award, refreshXP, renderHome, renderTrack, renderPassport, storyURL} from './passport.js?v=tour1';
 import {read, save} from './storage.js';
 import {mountDaily} from './daily-practice.js?v=world1';
 import {icon} from './icons.js';

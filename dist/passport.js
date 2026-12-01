@@ -4,14 +4,14 @@ import {frenchStories} from './stories/fr/index.js';
 import {germanStories} from './stories/de/index.js';
 import {read, save} from './storage.js';
 import {dailyKey, dailyProgress, dailyLength, dailyXP} from './daily.js?v=world1';
-import {museumStory, hotelStory, kitchenStory, cruiseStory, cyclingStory, fishingStory} from './stories/travel.js';
+import {museumStory, hotelStory, kitchenStory, cruiseStory, cyclingStory, fishingStory, travelBasics} from './stories/travel.js?v=tour1';
 import {wordOfDay} from './word-of-day.js';
 import {icon} from './icons.js';
 
 export const destinations = {
-  ja: {name:'Japanese', native:'日本語', country:'Japan', code:'JPN', stories:[cafe, sketchbook, museumStory, cruiseStory]},
-  fr: {name:'French', native:'Français', country:'France', code:'FRA', stories:[...frenchStories, hotelStory, cyclingStory]},
-  de: {name:'German', native:'Deutsch', country:'Germany', code:'DEU', stories:[...germanStories, kitchenStory, fishingStory]},
+  ja: {name:'Japanese', native:'日本語', country:'Japan', code:'JPN', stories:[cafe, sketchbook, museumStory, cruiseStory, ...travelBasics.ja]},
+  fr: {name:'French', native:'Français', country:'France', code:'FRA', stories:[...frenchStories, hotelStory, cyclingStory, ...travelBasics.fr]},
+  de: {name:'German', native:'Deutsch', country:'Germany', code:'DEU', stories:[...germanStories, kitchenStory, fishingStory, ...travelBasics.de]},
 };
 export const catalog = Object.values(destinations).flatMap(place => place.stories);
 export const languageOf = story => story.lang || 'ja';
@@ -112,7 +112,8 @@ export function renderTrack(lang, level) {
     <div><div class="hub-label">${icon('quiz')} ${dailyLength} questions</div><h2>Daily quiz</h2><p>${completed ? 'Completed today · '+progress.xp+' XP' : level+' · New each day'}</p></div>
     <a class="primary" href="?lang=${lang}&amp;view=daily&amp;level=${level}">${icon(completed?'check':'quiz')} ${action}</a>
   </section></div>
-  <div class="section-head"><h2>Practice stories<span>.</span></h2></div><div class="mission-grid">${place.stories.map(s=>storyCard(s,level)).join('')}</div>`;
+  <div class="section-head"><h2>First-trip essentials<span>.</span></h2></div><div class="mission-grid">${travelBasics[lang].map(s=>storyCard(s,level)).join('')}</div>
+  <div class="section-head"><h2>More practice stories<span>.</span></h2></div><div class="mission-grid">${place.stories.filter(s=>!travelBasics[lang].includes(s)).map(s=>storyCard(s,level)).join('')}</div>`;
 }
 export function renderPassport() {
   const xp = totalXP();
