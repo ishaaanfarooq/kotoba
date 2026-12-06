@@ -19,8 +19,7 @@ export const basics = [
           {
             "id": "694866",
             "text": "Wie heißt du? Ich heiße Paulo.",
-            "en": "What’s your name? My name is Paulo.",
-            "note": "Ich heiße followed by your name means “My name is…” Du is informal. With a stranger, Wie heißen Sie? is the polite version."
+            "en": "What’s your name? My name is Paulo."
           }
         ]
       },
@@ -36,8 +35,7 @@ export const basics = [
           {
             "id": "274024",
             "text": "Angenehm.",
-            "en": "Pleased to meet you.",
-            "note": "Angenehm is a short way to say “Pleased to meet you.”"
+            "en": "Pleased to meet you."
           }
         ]
       },
@@ -53,8 +51,7 @@ export const basics = [
           {
             "id": "718124",
             "text": "Einen guten Tag noch!",
-            "en": "Have a nice day!",
-            "note": "Einen guten Tag noch wishes someone a good rest of the day."
+            "en": "Have a nice day!"
           }
         ]
       }
@@ -170,8 +167,7 @@ export const basics = [
           {
             "id": "701169",
             "text": "Wie komme ich zum Theater?",
-            "en": "How do I get to the theater?",
-            "note": "Wie komme ich zum …? asks how to get somewhere. Zum Theater means to the theater."
+            "en": "How do I get to the theater?"
           }
         ]
       },
@@ -187,8 +183,7 @@ export const basics = [
           {
             "id": "718162",
             "text": "Können Sie es mir zeigen?",
-            "en": "Can you show it to me?",
-            "note": "Zeigen means to show. Können Sie …? is a polite way to ask someone to do something."
+            "en": "Can you show it to me?"
           }
         ]
       },
@@ -204,8 +199,7 @@ export const basics = [
           {
             "id": "789617",
             "text": "Danke schön und auf Wiedersehen!",
-            "en": "Thank you and goodbye!",
-            "note": "Auf Wiedersehen is a polite goodbye."
+            "en": "Thank you and goodbye!"
           }
         ]
       }
@@ -321,8 +315,7 @@ export const basics = [
           {
             "id": "786671",
             "text": "Gibt es eine Bäckerei hier in der Nähe?",
-            "en": "Is there a bakery near here?",
-            "note": "Die Bäckerei means bakery. In der Nähe means nearby."
+            "en": "Is there a bakery near here?"
           }
         ]
       },
@@ -338,8 +331,7 @@ export const basics = [
           {
             "id": "789623",
             "text": "Wann macht die Bäckerei auf?",
-            "en": "When does the bakery open?",
-            "note": "Wann means when. Macht … auf asks when a place opens."
+            "en": "When does the bakery open?"
           }
         ]
       },
@@ -355,8 +347,7 @@ export const basics = [
           {
             "id": "564221",
             "text": "Vielen herzlichen Dank!",
-            "en": "Thank you very much!",
-            "note": "Vielen herzlichen Dank is a warm way to say thank you very much."
+            "en": "Thank you very much!"
           }
         ]
       }
